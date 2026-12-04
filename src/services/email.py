@@ -270,6 +270,7 @@ class EmailManager:
         </html>
         """
 
+        delivery_failures = []
         try:
             with self._open_smtp() as server:
                 server.login(
@@ -295,9 +296,15 @@ class EmailManager:
                         logger.info(f"Sent summary to {subscriber}")
                     except Exception as e:
                         logger.error(f"Failed to send to {subscriber}: {e}")
+                        delivery_failures.append(subscriber)
 
         except Exception as e:
             logger.error(f"SMTP Error: {e}")
+            raise RuntimeError(f"SMTP Error: {e}") from e
+
+        if delivery_failures:
+            failed = ", ".join(delivery_failures)
+            raise RuntimeError(f"Failed to send daily summary to: {failed}")
 
     def _send_reply(self, to_email: str, subject: str, body: str):
         """Helper to send a simple reply."""

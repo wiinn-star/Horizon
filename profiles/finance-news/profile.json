@@ -22,15 +22,19 @@
         "primary": true
       },
       {
-        "id": "background",
+        "id": "theory_analysis",
         "type": "section",
         "tools": ["web_search"]
       },
       {
-        "id": "impact",
+        "id": "plain_explanation",
         "type": "section",
-        "tools": ["web_search"],
-        "optional": true
+        "tools": []
+      },
+      {
+        "id": "english_summary",
+        "type": "section",
+        "tools": []
       }
     ]
   }

@@ -21,18 +21,24 @@ def test_loads_builtin_profiles():
         assert profile.analysis_prompt
         assert profile.enrichment_prompt
 
+    finance_blocks = {
+        block.id: block
+        for block in registry.get("finance-news").definition.enrichment.blocks
+    }
+    assert {"summary", "theory_analysis", "plain_explanation", "english_summary"} <= set(
+        finance_blocks
+    )
+    assert all(
+        not finance_blocks[block_id].optional
+        for block_id in ("summary", "theory_analysis", "plain_explanation", "english_summary")
+    )
+
     tech_impact = next(
         block
         for block in registry.get("tech-news").definition.enrichment.blocks
         if block.id == "impact"
     )
-    finance_impact = next(
-        block
-        for block in registry.get("finance-news").definition.enrichment.blocks
-        if block.id == "impact"
-    )
     assert tech_impact.optional is True
-    assert finance_impact.optional is True
 
 
 @pytest.mark.parametrize(

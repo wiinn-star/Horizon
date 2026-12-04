@@ -98,6 +98,21 @@ def test_send_daily_summary_falls_back_to_email_address_for_smtp_login(monkeypat
     assert FakeSMTP.instances[0].login_calls == [("noreply@example.com", "secret")]
 
 
+def test_send_daily_summary_raises_when_smtp_delivery_fails(monkeypatch):
+    class FailingSMTP(FakeSMTP):
+        def send_message(self, message):
+            raise RuntimeError("delivery rejected")
+
+    monkeypatch.setenv("EMAIL_PASSWORD", "secret")
+    monkeypatch.setattr("src.services.email.smtplib.SMTP_SSL", FailingSMTP)
+    FakeSMTP.instances = []
+
+    manager = EmailManager(_email_config())
+
+    with pytest.raises(RuntimeError, match="user@example.com"):
+        manager.send_daily_summary("# Hello", "Daily", ["user@example.com"])
+
+
 def test_open_smtp_uses_starttls_outside_implicit_tls_port(monkeypatch):
     monkeypatch.setenv("EMAIL_PASSWORD", "secret")
     monkeypatch.setattr("src.services.email.smtplib.SMTP", FakeSMTP)
