@@ -40,7 +40,7 @@
     "telegram": { "enabled": false },
     "google_news": {
       "enabled": true,
-      "query": "中国经济 OR 中国财经 OR 中国人民银行 OR 央行 OR A股 OR 中国国债 OR 财政政策 OR 金融监管",
+      "query": "(site:cninfo.com.cn OR site:sse.com.cn OR site:szse.cn OR site:csrc.gov.cn OR site:stats.gov.cn OR site:mof.gov.cn OR site:pbc.gov.cn OR site:cls.cn OR site:eastmoney.com OR site:yicai.com OR site:wallstreetcn.com OR site:jin10.com) (财经 OR 金融 OR 经济 OR A股 OR 上市公司 OR 公告 OR 统计数据 OR 财政 OR 货币政策 OR 利率)",
       "language": "zh-CN",
       "country": "CN",
       "max_results": 100,

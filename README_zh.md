@@ -296,6 +296,8 @@ docker compose run --rm horizon [OPTIONS]
 
 本仓库的 GitHub Actions 工作流会在每天北京时间 08:30 运行财经日报，筛选最近 24 小时内的重要新闻，最多分析 10 条，并发布到 GitHub Pages、发送邮件。fork 后，请在仓库的 **Settings → Secrets and variables → Actions** 添加以下 Secrets：
 
+中国新闻搜索覆盖巨潮资讯、上交所、深交所、证监会、国家统计局、财政部、人民银行、财联社、东方财富、第一财经、华尔街见闻和金十数据，通过 Google News 按域名搜索。
+
 | Secret | 用途 |
 |--------|------|
 | `GPT_API_KEY` | 中转站 API 密钥 |
