@@ -298,7 +298,9 @@ docker compose run --rm horizon [OPTIONS]
 
 | Secret | 用途 |
 |--------|------|
-| `DEEPSEEK_API_KEY` | DeepSeek 模型调用 |
+| `GPT_API_KEY` | 中转站 API 密钥 |
+| `GPT_API_BASE_URL` | 中转站 OpenAI 兼容接口地址，通常以 `/v1` 结尾 |
+| `GPT_API_MODEL` | 中转站提供的 GPT 模型标识 |
 | `EMAIL_ADDRESS` | 163 邮箱发件与收件地址 |
 | `EMAIL_PASSWORD` | 163 邮箱 SMTP 授权码 |
 | `HORIZON_WEBHOOK_URL` | 已配置的 Webhook 地址 |

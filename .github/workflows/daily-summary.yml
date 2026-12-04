@@ -34,7 +34,9 @@ jobs:
 
       - name: Validate delivery secrets
         env:
-          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          GPT_API_KEY: ${{ secrets.GPT_API_KEY }}
+          GPT_API_BASE_URL: ${{ secrets.GPT_API_BASE_URL }}
+          GPT_API_MODEL: ${{ secrets.GPT_API_MODEL }}
           EMAIL_ADDRESS: ${{ secrets.EMAIL_ADDRESS }}
           EMAIL_PASSWORD: ${{ secrets.EMAIL_PASSWORD }}
           HORIZON_WEBHOOK_URL: ${{ secrets.HORIZON_WEBHOOK_URL }}
@@ -43,7 +45,9 @@ jobs:
           import os
 
           required = (
-              "DEEPSEEK_API_KEY",
+              "GPT_API_KEY",
+              "GPT_API_BASE_URL",
+              "GPT_API_MODEL",
               "EMAIL_ADDRESS",
               "EMAIL_PASSWORD",
               "HORIZON_WEBHOOK_URL",
@@ -73,7 +77,9 @@ jobs:
 
       - name: Run Horizon
         env:
-          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          GPT_API_KEY: ${{ secrets.GPT_API_KEY }}
+          GPT_API_BASE_URL: ${{ secrets.GPT_API_BASE_URL }}
+          GPT_API_MODEL: ${{ secrets.GPT_API_MODEL }}
           EMAIL_ADDRESS: ${{ secrets.EMAIL_ADDRESS }}
           EMAIL_PASSWORD: ${{ secrets.EMAIL_PASSWORD }}
           HORIZON_WEBHOOK_URL: ${{ secrets.HORIZON_WEBHOOK_URL }}
