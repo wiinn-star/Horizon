@@ -298,6 +298,8 @@ docker compose run --rm horizon [OPTIONS]
 
 中国新闻搜索覆盖巨潮资讯、上交所、深交所、证监会、国家统计局、财政部、人民银行、财联社、东方财富、第一财经、华尔街见闻和金十数据，通过 Google News 按域名搜索。
 
+全球来源包括 CNBC、金融时报和华尔街日报 RSS，以及通过 Google News 按域名检索的路透社与彭博社。
+
 | Secret | 用途 |
 |--------|------|
 | `GPT_API_KEY` | 中转站 API 密钥 |

@@ -34,6 +34,41 @@
         "category": "global-finance",
         "profile": "finance-news",
         "content_extractor": "trafilatura"
+      },
+      {
+        "name": "Reuters via Google News",
+        "url": "https://news.google.com/rss/search?q=site%3Areuters.com%20%28economy%20OR%20finance%20OR%20markets%20OR%20central%20bank%20OR%20inflation%20OR%20bonds%20OR%20commodities%20OR%20earnings%29&hl=en-US&gl=US&ceid=US%3Aen",
+        "enabled": true,
+        "category": "global-finance",
+        "profile": "finance-news"
+      },
+      {
+        "name": "Bloomberg via Google News",
+        "url": "https://news.google.com/rss/search?q=site%3Abloomberg.com%20%28economy%20OR%20finance%20OR%20markets%20OR%20central%20bank%20OR%20inflation%20OR%20bonds%20OR%20commodities%20OR%20earnings%29&hl=en-US&gl=US&ceid=US%3Aen",
+        "enabled": true,
+        "category": "global-finance",
+        "profile": "finance-news"
+      },
+      {
+        "name": "Financial Times",
+        "url": "https://www.ft.com/rss/home",
+        "enabled": true,
+        "category": "global-finance",
+        "profile": "finance-news"
+      },
+      {
+        "name": "Wall Street Journal Markets",
+        "url": "https://feeds.a.dj.com/rss/RSSMarketsMain.xml",
+        "enabled": true,
+        "category": "global-finance",
+        "profile": "finance-news"
+      },
+      {
+        "name": "Wall Street Journal US Business",
+        "url": "https://feeds.a.dj.com/rss/WSJcomUSBusiness.xml",
+        "enabled": true,
+        "category": "global-finance",
+        "profile": "finance-news"
       }
     ],
     "reddit": { "enabled": false },
