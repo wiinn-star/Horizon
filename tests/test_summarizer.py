@@ -159,6 +159,23 @@ def test_generate_summary_zh_uses_localized_selection_header_and_numeric_date():
     assert "Apr 25, 08:00" not in result
 
 
+def test_generate_summary_adds_linked_publisher_at_end_of_each_item():
+    item = _make_item(1)
+    item.metadata["source_name"] = "Reuters"
+
+    result = _run_async(
+        DailySummarizer().generate_summary(
+            [item],
+            date="2026-04-25",
+            total_fetched=1,
+            language="en",
+        )
+    )
+
+    assert "**Source**: [Reuters](https://example.com/items/1)" in result
+    assert result.index("**Tags**:") < result.index("**Source**:")
+
+
 def test_russian_summary_uses_localized_labels_and_artifact():
     profiles = ProfileRegistry.load(Path(__file__).resolve().parents[1] / "profiles", "tech-news")
     summarizer = DailySummarizer(profile_names=profiles.names)

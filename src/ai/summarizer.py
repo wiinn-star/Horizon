@@ -403,6 +403,25 @@ class DailySummarizer:
             lines.append("")
             lines.append(f"**{labels['tags']}**: {tags_str}")
 
+        publisher = (
+            meta.get("feed_name")
+            or meta.get("source_name")
+            or meta.get("domain")
+            or urlsplit(raw_url).hostname
+            or item.source_type.value
+        )
+        publisher = _escape_markdown(publisher)
+        if language == "zh":
+            publisher = _pangu(publisher)
+        citation_label = f"**{labels['source']}**"
+        citation_separator = "：" if language == "zh" else ": "
+        citation = (
+            f"[{publisher}]({url})"
+            if url
+            else publisher
+        )
+        lines.extend(["", f"{citation_label}{citation_separator}{citation}"])
+
         lines.append("")
         lines.append("---")
 
