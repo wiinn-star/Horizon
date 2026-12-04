@@ -809,23 +809,39 @@ class HorizonOrchestrator:
 
         deduped_items = threshold_items
         if topic_dedup and deduped_items:
-            profile_groups: Dict[str, List[ContentItem]] = defaultdict(list)
+            profile_groups: Dict[str, Dict[str, List[ContentItem]]] = defaultdict(
+                lambda: defaultdict(list)
+            )
+            category_to_group: Dict[str, str] = {}
+            for group_key, group in self.config.digest.category_groups.items():
+                for category in group.categories:
+                    category_to_group.setdefault(category, group_key)
             for item in deduped_items:
                 profile_id = (
                     item.processing.classification.profile
                     if item.processing
                     else self.profiles.default_profile
                 )
-                profile_groups[profile_id].append(item)
-            deduped_items = []
-            for profile_id, profile_items in profile_groups.items():
-                settings = self.config.processing.profile_settings.get(profile_id)
-                if settings is None or settings.topic_dedup:
-                    deduped_items.extend(
-                        await self.merge_topic_duplicates(profile_items, log=log)
-                    )
+                if self.config.digest.group_by == "profile":
+                    category = profile_id
                 else:
-                    deduped_items.extend(profile_items)
+                    category = item.metadata.get("category")
+                digest_group = (
+                    category_to_group.get(category, self.config.digest.default_group)
+                    if isinstance(category, str)
+                    else self.config.digest.default_group
+                )
+                profile_groups[profile_id][digest_group].append(item)
+            deduped_items = []
+            for profile_id, digest_groups in profile_groups.items():
+                settings = self.config.processing.profile_settings.get(profile_id)
+                for group_items in digest_groups.values():
+                    if settings is None or settings.topic_dedup:
+                        deduped_items.extend(
+                            await self.merge_topic_duplicates(group_items, log=log)
+                        )
+                    else:
+                        deduped_items.extend(group_items)
             deduped_items.sort(
                 key=lambda item: (
                     item.processing.analysis.score

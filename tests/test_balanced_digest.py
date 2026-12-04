@@ -221,6 +221,45 @@ def test_filter_items_skips_ai_topic_dedup_for_disabled_profile(monkeypatch) -> 
     assert [item.id for item in result.items] == ["first", "second"]
 
 
+def test_topic_dedup_preserves_items_across_digest_groups(monkeypatch) -> None:
+    filtering = DigestConfig(
+        max_items=10,
+        category_groups={
+            "china": CategoryGroupConfig(limit=6, categories=["china-finance"]),
+            "global": CategoryGroupConfig(limit=4, categories=["global-finance"]),
+        },
+    )
+    orchestrator = make_orchestrator(filtering)
+    china_first = make_item(
+        "china-first", 9.0, "china-finance", profile="finance-news"
+    )
+    china_second = make_item(
+        "china-second", 8.0, "china-finance", profile="finance-news"
+    )
+    global_item = make_item(
+        "global", 8.5, "global-finance", profile="finance-news"
+    )
+    dedup_batches: list[list[str]] = []
+
+    async def merge_topic_duplicates(input_items, *, log=True):  # type: ignore[no-untyped-def]
+        dedup_batches.append([item.id for item in input_items])
+        return input_items[:1]
+
+    monkeypatch.setattr(orchestrator, "merge_topic_duplicates", merge_topic_duplicates)
+
+    result = asyncio.run(
+        orchestrator.filter_items(
+            [china_first, china_second, global_item],
+            topic_dedup=True,
+            log=False,
+        )
+    )
+
+    assert dedup_batches == [["china-first", "china-second"], ["global"]]
+    assert [item.id for item in result.items] == ["china-first", "global"]
+    assert result.balanced_digest.group_counts == {"china": 1, "global": 1}
+
+
 def test_runtime_threshold_override_takes_priority() -> None:
     orchestrator = make_orchestrator(DigestConfig())
     item = make_item("item", 7.5, "ai")
