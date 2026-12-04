@@ -19,6 +19,9 @@
     "profile_settings": {
       "finance-news": {
         "threshold": 7.0,
+        "category_thresholds": {
+          "china-finance": 6.0
+        },
         "topic_dedup": true
       }
     }

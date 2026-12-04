@@ -929,7 +929,14 @@ class HorizonOrchestrator:
         settings = self.config.processing.profile_settings.get(profile_id)
         effective_threshold = threshold
         if effective_threshold is None and settings is not None:
-            effective_threshold = settings.threshold
+            category = item.metadata.get("category")
+            effective_threshold = (
+                settings.category_thresholds.get(category)
+                if isinstance(category, str)
+                else None
+            )
+            if effective_threshold is None:
+                effective_threshold = settings.threshold
         if effective_threshold is None:
             return True
         score = item.processing.analysis.score

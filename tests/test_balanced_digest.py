@@ -268,6 +268,26 @@ def test_runtime_threshold_override_takes_priority() -> None:
     assert not orchestrator.passes_profile_filter(item, threshold=8.0)
 
 
+def test_category_threshold_can_keep_important_china_items() -> None:
+    orchestrator = make_orchestrator(DigestConfig())
+    orchestrator.config.processing.profile_settings["finance-news"] = (
+        ProfileSettingsConfig(
+            threshold=7.0,
+            category_thresholds={"china-finance": 6.0},
+        )
+    )
+    china_item = make_item(
+        "china", 6.0, "china-finance", profile="finance-news"
+    )
+    global_item = make_item(
+        "global", 6.0, "global-finance", profile="finance-news"
+    )
+
+    assert orchestrator.passes_profile_filter(china_item)
+    assert not orchestrator.passes_profile_filter(global_item)
+    assert not orchestrator.passes_profile_filter(china_item, threshold=7.0)
+
+
 def test_profile_without_threshold_bypasses_score_filter() -> None:
     orchestrator = make_orchestrator(DigestConfig())
     orchestrator.config.processing.profile_settings = {}
