@@ -273,19 +273,51 @@ def test_category_threshold_can_keep_important_china_items() -> None:
     orchestrator.config.processing.profile_settings["finance-news"] = (
         ProfileSettingsConfig(
             threshold=7.0,
-            category_thresholds={"china-finance": 6.0},
+            category_thresholds={"china-finance": 3.0},
         )
     )
     china_item = make_item(
-        "china", 6.0, "china-finance", profile="finance-news"
+        "china", 3.0, "china-finance", profile="finance-news"
     )
     global_item = make_item(
-        "global", 6.0, "global-finance", profile="finance-news"
+        "global", 3.0, "global-finance", profile="finance-news"
+    )
+    low_china_item = make_item(
+        "low-china", 2.9, "china-finance", profile="finance-news"
     )
 
     assert orchestrator.passes_profile_filter(china_item)
     assert not orchestrator.passes_profile_filter(global_item)
+    assert not orchestrator.passes_profile_filter(low_china_item)
     assert not orchestrator.passes_profile_filter(china_item, threshold=7.0)
+
+
+def test_minimum_group_items_selects_highest_scoring_china_candidates() -> None:
+    digest = DigestConfig(
+        max_items=4,
+        category_groups={
+            "china": CategoryGroupConfig(limit=6, categories=["china-finance"]),
+            "global": CategoryGroupConfig(limit=4, categories=["global-finance"]),
+        },
+        minimum_group_items={"china": 2},
+    )
+    items = [
+        make_item("global-top", 9.9, "global-finance"),
+        make_item("china-lower", 3.5, "china-finance"),
+        make_item("global-second", 9.0, "global-finance"),
+        make_item("china-top", 5.0, "china-finance"),
+        make_item("china-third", 3.0, "china-finance"),
+    ]
+
+    result = make_orchestrator(digest).apply_balanced_digest(items)
+
+    assert [item.id for item in result.items] == [
+        "global-top",
+        "global-second",
+        "china-top",
+        "china-lower",
+    ]
+    assert result.group_counts == {"global": 2, "china": 2}
 
 
 def test_profile_without_threshold_bypasses_score_filter() -> None:

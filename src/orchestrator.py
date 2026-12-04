@@ -990,22 +990,39 @@ class HorizonOrchestrator:
                     f"groups; using '{first_group}'.[/yellow]"
                 )
 
-        selected: List[tuple[ContentItem, str]] = []
-        group_counts: Dict[str, int] = defaultdict(int)
         default_group = digest.default_group
 
-        for item in sorted_items:
+        def group_key_for(item: ContentItem) -> str:
             if digest.group_by == "profile":
                 category = (
                     item.processing.classification.profile if item.processing else None
                 )
             else:
                 category = item.metadata.get("category")
-            group_key = (
+            return (
                 category_to_group.get(category, default_group)
                 if isinstance(category, str)
                 else default_group
             )
+
+        selected: List[tuple[ContentItem, str]] = []
+        selected_ids: set[str] = set()
+        group_counts: Dict[str, int] = defaultdict(int)
+
+        for group_key, minimum in digest.minimum_group_items.items():
+            for item in sorted_items:
+                if group_counts[group_key] >= minimum:
+                    break
+                if group_key_for(item) != group_key or item.id in selected_ids:
+                    continue
+                selected.append((item, group_key))
+                selected_ids.add(item.id)
+                group_counts[group_key] += 1
+
+        for item in sorted_items:
+            if item.id in selected_ids:
+                continue
+            group_key = group_key_for(item)
 
             if group_key in groups:
                 limit = groups[group_key].limit
@@ -1016,10 +1033,13 @@ class HorizonOrchestrator:
                 continue
 
             selected.append((item, group_key))
+            selected_ids.add(item.id)
             group_counts[group_key] += 1
 
         if max_items is not None:
             selected = selected[:max_items]
+        score_order = {item.id: index for index, item in enumerate(sorted_items)}
+        selected.sort(key=lambda entry: score_order[entry[0].id])
 
         final_counts: Dict[str, int] = defaultdict(int)
         for _, group_key in selected:

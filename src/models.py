@@ -635,10 +635,32 @@ class DigestConfig(BaseModel):
 
     max_items: Optional[int] = Field(default=None, gt=0)
     category_groups: Dict[str, CategoryGroupConfig] = Field(default_factory=dict)
+    minimum_group_items: Dict[str, int] = Field(default_factory=dict)
     group_by: Literal["category", "profile"] = "category"
     default_group: str = "other"
     default_group_limit: Optional[int] = Field(default=None, gt=0)
     profile_order: List[str] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def validate_minimum_group_items(self) -> "DigestConfig":
+        for group_key, minimum in self.minimum_group_items.items():
+            if minimum < 0:
+                raise ValueError("minimum_group_items values must be non-negative")
+            group = self.category_groups.get(group_key)
+            if group is None:
+                raise ValueError(
+                    f"minimum_group_items references unknown group: {group_key}"
+                )
+            if minimum > group.limit:
+                raise ValueError(
+                    f"minimum_group_items for {group_key} exceeds its group limit"
+                )
+        if (
+            self.max_items is not None
+            and sum(self.minimum_group_items.values()) > self.max_items
+        ):
+            raise ValueError("minimum_group_items totals cannot exceed max_items")
+        return self
 
     @field_validator("profile_order")
     @classmethod
