@@ -294,7 +294,7 @@ docker compose run --rm horizon [OPTIONS]
 
 ### 4. 自动化（可选）
 
-本仓库的 GitHub Actions 工作流会在每天北京时间 08:30 运行财经日报，筛选最近 24 小时内的重要新闻，最多分析 10 条，并发布到 GitHub Pages、发送邮件和推送 Webhook。fork 后，请在仓库的 **Settings → Secrets and variables → Actions** 添加以下 Secrets：
+本仓库的 GitHub Actions 工作流会在每天北京时间 08:30 运行财经日报，筛选最近 24 小时内的重要新闻，最多分析 10 条，并发布到 GitHub Pages、发送邮件。fork 后，请在仓库的 **Settings → Secrets and variables → Actions** 添加以下 Secrets：
 
 | Secret | 用途 |
 |--------|------|
@@ -303,7 +303,6 @@ docker compose run --rm horizon [OPTIONS]
 | `GPT_API_MODEL` | 中转站提供的 GPT 模型标识 |
 | `EMAIL_ADDRESS` | 163 邮箱发件与收件地址 |
 | `EMAIL_PASSWORD` | 163 邮箱 SMTP 授权码 |
-| `HORIZON_WEBHOOK_URL` | 已配置的 Webhook 地址 |
 
 添加后，在 **Actions** 页面手动运行一次验证投递。GitHub Pages 已配置为从 `gh-pages` 分支发布。
 

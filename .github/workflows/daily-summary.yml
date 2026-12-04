@@ -39,7 +39,6 @@ jobs:
           GPT_API_MODEL: ${{ secrets.GPT_API_MODEL }}
           EMAIL_ADDRESS: ${{ secrets.EMAIL_ADDRESS }}
           EMAIL_PASSWORD: ${{ secrets.EMAIL_PASSWORD }}
-          HORIZON_WEBHOOK_URL: ${{ secrets.HORIZON_WEBHOOK_URL }}
         run: |
           python - <<'PY'
           import os
@@ -50,7 +49,6 @@ jobs:
               "GPT_API_MODEL",
               "EMAIL_ADDRESS",
               "EMAIL_PASSWORD",
-              "HORIZON_WEBHOOK_URL",
           )
           missing = [name for name in required if not os.environ.get(name, "").strip()]
           if missing:
@@ -82,7 +80,6 @@ jobs:
           GPT_API_MODEL: ${{ secrets.GPT_API_MODEL }}
           EMAIL_ADDRESS: ${{ secrets.EMAIL_ADDRESS }}
           EMAIL_PASSWORD: ${{ secrets.EMAIL_PASSWORD }}
-          HORIZON_WEBHOOK_URL: ${{ secrets.HORIZON_WEBHOOK_URL }}
         run: uv run horizon --hours 24
 
       - name: Set current date as environment variable
