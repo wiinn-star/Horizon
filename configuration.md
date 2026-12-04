@@ -1081,6 +1081,8 @@ Horizon writes generated summaries to `data/summaries/` (or `<data-dir>/summarie
 
 For a fork, add the `GPT_API_KEY`, `GPT_API_BASE_URL`, `GPT_API_MODEL`, `EMAIL_ADDRESS`, and `EMAIL_PASSWORD` repository Actions secrets. The GPT endpoint must support the OpenAI-compatible Chat Completions API. Set the base URL to the provider's API root, commonly ending in `/v1`, and set the model to the exact identifier shown by the relay service. Use a 163 mailbox for `EMAIL_ADDRESS` and its SMTP authorization code for `EMAIL_PASSWORD`. The workflow sends to that same address. GitHub Pages is configured to publish the `gh-pages` branch. Trigger `Daily Finance Summary` once from the Actions page to verify delivery. The generated site is built from the `docs/` directory.
 
+Chinese finance collection searches Google News for domain-matched results from CNINFO, the Shanghai and Shenzhen stock exchanges, CSRC, the National Bureau of Statistics, the Ministry of Finance, the People's Bank of China, CLS, Eastmoney, Yicai, Wallstreetcn, and Jin10. The project does not currently provide dedicated scrapers for these sites.
+
 ## MCP Server
 
 Horizon includes an MCP server for AI assistants and MCP-compatible clients.
