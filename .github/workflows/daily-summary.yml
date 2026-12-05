@@ -2,12 +2,49 @@ name: Daily Finance Summary
 
 on:
   schedule:
-    # 00:30 UTC is 08:30 Asia/Shanghai.
+    # Primary run at 08:30 and a recovery run at 09:00 Asia/Shanghai.
     - cron: '30 0 * * *'
+    - cron: '0 1 * * *'
   workflow_dispatch:
 
+concurrency:
+  group: daily-finance-summary-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
+  check-existing-digest:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      already_published: ${{ steps.check.outputs.already_published }}
+    steps:
+      - name: Check today's published digest
+        id: check
+        env:
+          TZ: Asia/Shanghai
+        run: |
+          if [ "$GITHUB_EVENT_NAME" != "schedule" ]; then
+            echo "already_published=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          digest_date="$(date +'%Y-%m-%d')"
+          if git init -q published-site \
+            && git -C published-site remote add origin "https://github.com/${GITHUB_REPOSITORY}.git" \
+            && git -C published-site fetch --quiet --depth=1 origin gh-pages; then
+            if git -C published-site cat-file -e "FETCH_HEAD:_posts/${digest_date}-summary-zh.md" 2>/dev/null; then
+              echo "already_published=true" >> "$GITHUB_OUTPUT"
+              echo "A digest for ${digest_date} is already published. Skipping this scheduled run."
+              exit 0
+            fi
+          else
+            echo "Could not check the published digest. Continuing with the scheduled run."
+          fi
+          echo "already_published=false" >> "$GITHUB_OUTPUT"
+
   daily-summary:
+    needs: check-existing-digest
+    if: needs.check-existing-digest.outputs.already_published != 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write
