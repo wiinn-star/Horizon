@@ -1077,7 +1077,7 @@ docker compose run --rm --entrypoint uv horizon run horizon-wechat test --lang z
 
 ## Static Site
 
-Horizon writes generated summaries to `data/summaries/` (or `<data-dir>/summaries/` when `--data-dir` is set) and copies publishable Markdown into `docs/` for the GitHub Pages site. This repository includes an active GitHub Actions workflow that generates a Chinese finance digest with an English summary for each item every day at 00:30 UTC (08:30 Asia/Shanghai). It publishes the digest through GitHub Pages and sends it by SMTP email.
+Horizon writes generated summaries to `data/summaries/` (or `<data-dir>/summaries/` when `--data-dir` is set) and copies publishable Markdown into `docs/` for the GitHub Pages site. This repository includes an active GitHub Actions workflow that generates a Chinese finance digest with an English summary for each item every day at 08:30 Asia/Shanghai, with a 09:00 recovery run. It publishes the digest through GitHub Pages and sends it by SMTP email.
 
 For a fork, add the `GPT_API_KEY`, `GPT_API_BASE_URL`, `GPT_API_MODEL`, `EMAIL_ADDRESS`, and `EMAIL_PASSWORD` repository Actions secrets. The GPT endpoint must support the OpenAI-compatible Chat Completions API. Set the base URL to the provider's API root, commonly ending in `/v1`, and set the model to the exact identifier shown by the relay service. Use a 163 mailbox for `EMAIL_ADDRESS` and its SMTP authorization code for `EMAIL_PASSWORD`. The workflow sends to that same address. GitHub Pages is configured to publish the `gh-pages` branch. Trigger `Daily Finance Summary` once from the Actions page to verify delivery. The generated site is built from the `docs/` directory.
 
